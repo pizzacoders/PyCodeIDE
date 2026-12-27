@@ -1,3 +1,4 @@
+import json
 import random
 import configparser
 import os
@@ -16,7 +17,29 @@ class InterfaceGenerator:
 
         self.config_dir = os.path.join(self.base_path, self.CONFIG_DIR_NAME)
         self.config_path = os.path.join(self.config_dir, self.CONFIG_FILE_NAME)
+        self.recent_path = os.path.join(self.config_dir, "recent.json")
         self._ensure_config_dir()
+
+    def load_recent_projects(self):
+        if not os.path.exists(self.recent_path):
+            return []
+        try:
+            with open(self.recent_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return [p for p in data if os.path.isdir(p)][:8]
+        except Exception:
+            return []
+
+    def add_recent_project(self, path):
+        recent = self.load_recent_projects()
+        if path in recent:
+            recent.remove(path)
+        recent.insert(0, path)
+        try:
+            with open(self.recent_path, "w", encoding="utf-8") as f:
+                json.dump(recent[:8], f, indent=2)
+        except Exception:
+            pass
 
     def _ensure_config_dir(self):
         try:
@@ -115,13 +138,25 @@ class InterfaceGenerator:
             background: {t['bg']};
             border-bottom: 2px solid {t['accent']};
         }}
-        QTextEdit {{
+        QTextEdit, QPlainTextEdit {{
             background-color: {t['bg']};
             color: {t['text']};
             border: none;
             font-family: 'Menlo', 'Monaco', 'monospace';
             font-size: {t['font_size']}pt;
-            padding: 15px;
+            padding: 8px;
+        }}
+        QListView {{
+            background-color: {t['sidebar']};
+            color: {t['text']};
+            border: 1px solid {t['accent']};
+            selection-background-color: {t['accent']};
+            selection-color: {t['bg']};
+            font-family: 'Menlo', 'Monaco', 'monospace';
+            font-size: 12pt;
+        }}
+        QSplitter::handle {{
+            background-color: {t['btn']};
         }}
         QPushButton {{
             background-color: {t['btn']};
